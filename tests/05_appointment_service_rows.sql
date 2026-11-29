@@ -201,8 +201,9 @@ FROM (
 
     -- The assignment requires at least 3. Exact counts are listed so that
     -- a missing or extra constraint gets noticed: foundation 4, booking
-    -- core 7, staff & time 4, outcomes 8, appointment service 2.
-    UNION ALL SELECT 'CHECK constraints (requirement: 3+)', 25,
+    -- core 6 (encryption drops CK_PaymentMethod_LastFourDigits), staff &
+    -- time 4, outcomes 8, appointment service 2.
+    UNION ALL SELECT 'CHECK constraints (requirement: 3+)', 24,
            (SELECT COUNT(*) FROM sys.check_constraints c
               JOIN sys.tables t ON t.object_id = c.parent_object_id
              WHERE t.schema_id = SCHEMA_ID('dbo'))
