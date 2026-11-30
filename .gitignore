@@ -1,2 +1,7 @@
 dist/*
 !dist/.gitkeep
+
+# GUI (P5-10): local virtual environment, cache, and the file with the DB password
+gui/.venv/
+gui/__pycache__/
+gui/.streamlit/secrets.toml
