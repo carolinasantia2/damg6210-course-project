@@ -141,3 +141,40 @@ INSERT INTO dbo.TimeSlot (StaffAvailabilityID, Date, StartTime, EndTime) VALUES
 (15, '2026-11-03', '09:00', '09:30'),  -- 25 Laser Hair Removal (30)
 (15, '2026-11-03', '09:30', '09:50');  -- 26 LED Light Therapy add-on (20)
 GO
+
+-- ---------- Future availability (P5-06) ----------
+-- Every window above is in the past, so nothing could be booked, cancelled,
+-- or completed through the stored procedures. These five windows are in
+-- March 2027, so they stay bookable through grading. Same rules as above:
+-- each falls on a day its location is open and within its hours, each
+-- slot fits inside its window, slots in a window never overlap, and each
+-- slot is sized to a service its staff member performs. Add-on slots start
+-- right where their core service's slot ends.
+
+-- StaffAvailability: 5 more rows (StaffAvailabilityID 16-20).
+INSERT INTO dbo.StaffAvailability (StaffID, AvailabilityDate, StartTime, EndTime) VALUES
+(4, '2027-03-15', '09:00', '17:00'),  -- 16 Priya,    Serenity (Mon)
+(1, '2027-03-16', '09:00', '17:00'),  -- 17 Ava,      Luxe Boston (Tue)
+(6, '2027-03-17', '09:00', '17:00'),  -- 18 Leo,      Urban Cuts Somerville (Wed)
+(8, '2027-03-18', '12:00', '20:00'),  -- 19 Isabella, Tranquil Boston (Thu)
+(3, '2027-03-20', '10:00', '18:00');  -- 20 Mia,      Bloom (Sat)
+GO
+
+-- TimeSlot: 14 more rows (TimeSlotID 27-40). Comment = TimeSlotID and the
+-- service it fits.
+INSERT INTO dbo.TimeSlot (StaffAvailabilityID, Date, StartTime, EndTime) VALUES
+(16, '2027-03-15', '09:00', '10:00'),  -- 27 Signature Facial (60)
+(16, '2027-03-15', '10:00', '10:20'),  -- 28 LED Light Therapy add-on (20)
+(16, '2027-03-15', '13:00', '14:00'),  -- 29 Signature Facial (60)
+(17, '2027-03-16', '09:00', '10:00'),  -- 30 Women's Haircut (60)
+(17, '2027-03-16', '10:00', '10:15'),  -- 31 Deep Conditioning add-on (15)
+(17, '2027-03-16', '11:00', '11:45'),  -- 32 Blowout (45)
+(18, '2027-03-17', '09:00', '09:45'),  -- 33 Men's Haircut & Beard Trim (45)
+(18, '2027-03-17', '10:00', '10:30'),  -- 34 Hot Towel Shave (30)
+(19, '2027-03-18', '12:00', '13:00'),  -- 35 Swedish Massage (60)
+(19, '2027-03-18', '14:00', '15:30'),  -- 36 Hot Stone Massage (90)
+(19, '2027-03-18', '15:30', '15:45'),  -- 37 Aromatherapy add-on (15)
+(20, '2027-03-20', '10:00', '10:30'),  -- 38 Classic Manicure (30)
+(20, '2027-03-20', '10:30', '10:45'),  -- 39 Paraffin Hand add-on (15)
+(20, '2027-03-20', '13:00', '14:00');  -- 40 Gel Pedicure (60)
+GO
