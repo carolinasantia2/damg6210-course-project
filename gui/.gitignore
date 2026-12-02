@@ -1,0 +1,4 @@
+# Local only: never commit these.
+.venv/
+__pycache__/
+.streamlit/secrets.toml
