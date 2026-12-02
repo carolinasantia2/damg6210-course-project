@@ -96,8 +96,15 @@ INSERT @Results VALUES ('No deposit: one cash Full Payment (no card)',
 -- ---------- Part 3: error cases change nothing ----------
 -- Customer 2 also books Mia's gel pedicure (slot 40) and leaves it Confirmed,
 -- so the wrong-card case is rejected by the card check, not a status check.
-EXEC dbo.usp_BookAppointment @CustomerID = 2, @ServiceID = 15, @TimeSlotID = 40,
-     @AppointmentID = @A3 OUTPUT;
+BEGIN TRY
+    EXEC dbo.usp_BookAppointment @CustomerID = 2, @ServiceID = 15, @TimeSlotID = 40,
+         @AppointmentID = @A3 OUTPUT;
+    INSERT @Results VALUES ('Setup: booking for the wrong-card case (slot 40)', 'OK',
+        'AppointmentID ' + CAST(@A3 AS VARCHAR(10)));
+END TRY
+BEGIN CATCH
+    INSERT @Results VALUES ('Setup: booking for the wrong-card case (slot 40)', 'CHECK', ERROR_MESSAGE());
+END CATCH
 
 DECLARE @Pays     INT = (SELECT COUNT(*) FROM dbo.Payment),
         @SvcDone  INT = (SELECT COUNT(*) FROM dbo.AppointmentService WHERE Status = 'Completed'),

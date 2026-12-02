@@ -175,7 +175,7 @@ FROM (
 SELECT r.Requirement, r.Expected, r.Actual,
        CASE WHEN r.Actual = r.Expected THEN 'OK' ELSE 'CHECK' END AS Result
 FROM (
-    SELECT 'Tables in dbo' AS Requirement, 17 AS Expected,
+    SELECT 'Tables in dbo' AS Requirement, 18 AS Expected,
            (SELECT COUNT(*) FROM sys.tables WHERE schema_id = SCHEMA_ID('dbo')) AS Actual
 
     UNION ALL SELECT 'Tables without a primary key', 0,
@@ -196,6 +196,7 @@ FROM (
                   FROM sys.tables t
                   JOIN sys.partitions p ON p.object_id = t.object_id AND p.index_id IN (0, 1)
                  WHERE t.schema_id = SCHEMA_ID('dbo')
+                   AND t.name <> 'AppointmentServiceAudit'   -- a log: starts empty, fills as statuses change
                  GROUP BY t.object_id
                 HAVING SUM(p.rows) < 10) AS d)
 

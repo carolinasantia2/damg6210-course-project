@@ -1,11 +1,14 @@
 -- ---------- Drop all tables (reverse dependency order) ----------
 -- Children are dropped before parents so no FK blocks a drop. Covers ALL
--- 17 tables, not just the foundation cluster: dropping dbo.Location while
+-- 18 tables, not just the foundation cluster: dropping dbo.Location while
 -- a teammate's dbo.Staff still references it would fail. DROP TABLE IF
 -- EXISTS (SQL Server 2016+) skips tables that haven't been created yet,
 -- so this runs cleanly at any stage of the project.
 -- Run against your project database (no USE statement here; the database
 -- name is set once at the top of dist/create_database_and_schema.sql).
+
+-- 06 Audit (no FKs, so it can be dropped at any point)
+DROP TABLE IF EXISTS dbo.AppointmentServiceAudit;
 
 -- 05 AppointmentService (FKs to 02, 01, 03, and itself)
 DROP TABLE IF EXISTS dbo.AppointmentService;
