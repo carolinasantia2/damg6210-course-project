@@ -1,0 +1,14 @@
+LocationID,BusinessName,City,CompletedAppointments,AmountCharged,AmountRefunded,NetRevenue
+1,Luxe Hair Studio,Boston,1,130.00,20.00,110.00
+2,Bloom Nail Bar,Boston,0,15.00,5.00,10.00
+3,Serenity Medspa,Boston,1,160.00,0.00,160.00
+4,Pawfect Grooming,Brookline,0,20.00,20.00,0.00
+5,Urban Cuts Barbershop,Somerville,1,40.00,0.00,40.00
+6,Glow Beauty Lounge,Boston,1,20.00,0.00,20.00
+7,Tranquil Spa & Wellness,Boston,0,30.00,30.00,0.00
+8,Chic Hair Co.,Cambridge,1,250.00,0.00,250.00
+9,Polished Nails & Co.,Medford,0,0.00,0.00,0.00
+10,Fur & Feather Pet Spa,Quincy,0,0.00,0.00,0.00
+11,Luxe Hair Studio,Cambridge,0,25.00,0.00,25.00
+12,Urban Cuts Barbershop,Boston,0,0.00,0.00,0.00
+13,Tranquil Spa & Wellness,Brookline,0,0.00,0.00,0.00
