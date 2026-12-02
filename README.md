@@ -2,7 +2,7 @@
 
 SQL Server implementation of our appointment booking system: 18 tables with their constraints and seed data (P4), plus stored procedures, functions, views, a trigger, indexes, column encryption, and a Tableau dashboard (P5). The design this is built from (ERD and design document) is in `docs/`.
 
-**Current phase:** P5 · **Deadline:** Wed Dec 2 · **Team submission target:** Tue Dec 1
+**Status:** P5 complete. The five graded scripts are built and committed in `dist/`.
 Tasks, owners, and dates live in the **Appointment Booking System** GitHub project. Each task's description lists its steps and its "Done when" checklist.
 
 ---
@@ -31,7 +31,7 @@ appointment-booking-db/
 │   ├── pre-deployment/
 │   │   └── drop_all_tables.sql          <- drops every table, children first
 │   └── post-deployment/                 <- seed data (INSERTs), one file per cluster
-├── tests/                               <- read-only checks you run after building
+├── tests/                               <- checks you run after building (see section 3)
 ├── dist/                                <- THE GRADED FILES (see below). Don't edit.
 ├── docs/
 │   └── visualization/                   (P5) <- Tableau workbook, report PDF, data
@@ -49,30 +49,28 @@ appointment-booking-db/
 
 **`src/Security/`**: the column encryption script (keys, certificate, and encrypting `PaymentMethod.LastFourDigits`).
 
-**`scripts/pre-deployment/`**: scripts that run *before* the tables are created. Right now this is just `drop_all_tables.sql`, which already lists every table. You don't need to edit it.
+**`scripts/pre-deployment/`**: scripts that run *before* the tables are created. Right now this is just `drop_all_tables.sql`, which lists all 18 tables.
 
-**`scripts/post-deployment/`**: seed data that runs *after* the tables exist. Each cluster gets one file named `0X_<cluster>_data.sql` with at least 10 rows per table.
+**`scripts/post-deployment/`**: seed data that runs *after* the tables exist. Each cluster has one file named `0X_<cluster>_data.sql` with at least 10 rows per table.
 
-**`tests/`**: queries that check the database without changing it. Each cluster has a `0X_<cluster>_data_rows.sql`. Every row they return should show `OK`.
+**`tests/`**: queries that check the database after a build. Every row they return should show `OK`. Section 3 lists each one and the order to run them in.
 
-**`docs/`**: reference material. If the design changes, update the ERD and design doc here.
+**`docs/`**: reference material: the ERD, the design document, and the visualization files.
 
-### ⚠️ `dist/`: the files we actually submit
+### ⚠️ `dist/`: the files we submit
 
-`dist/` holds the graded deliverables. They're **generated, not written by hand**: `scripts/build_dist.sh` copies the files from `src/` and `scripts/` into them in the correct order.
+`dist/` holds the five graded deliverables. They're **generated, not written by hand**: `scripts/build_dist.sh` assembles them from `src/` and `scripts/` in the correct order, and adds the same header to each one (what it contains, the run order, and `USE AppointmentBookingDB;`).
 
 | File | Contains |
 |---|---|
-| `create_tables.sql` | `CREATE DATABASE` (if needed), every `DROP TABLE IF EXISTS`, every `CREATE TABLE` |
-| `insert_script.sql` | every `INSERT`, in dependency order |
-| `encryption_script.sql` | keys, certificate, and column encryption |
+| `create_tables.sql` | `CREATE DATABASE` (if needed), every `DROP TABLE IF EXISTS`, all 18 `CREATE TABLE` statements |
+| `insert_script.sql` | every `INSERT`, in dependency order, with a guard that refuses to run against tables that already hold data |
+| `encryption_script.sql` | master key, certificate, AES-256 symmetric key, and encryption of `PaymentMethod.LastFourDigits` |
 | `indexes_script.sql` | every non-clustered index |
 | `psm_script.sql` | functions → views → procedures → triggers |
 
-Until P5's final assembly, the build still outputs the P4 names (`create_database_and_schema.sql` and `insert_data.sql`). The P5 names above replace them in the last task.
-
-- **Never edit anything in `dist/` directly.** If something is wrong, fix the original file under `src/` or `scripts/`, then rebuild. The next build would overwrite any change made in `dist/`.
-- **Don't include `dist/` changes in your pull requests.** Carolina rebuilds `dist/` during assembly.
+- **Never edit anything in `dist/` directly.** If something is wrong, fix the original file under `src/` or `scripts/`, rebuild, and commit the rebuilt `dist/` files together with the fix.
+- The build stops without writing anything if a source file is missing or empty, or if a folder has fewer objects than the assignment requires (3 functions, 3 views, 3 procedures, 3 indexes, 1 trigger).
 
 To rebuild, run this from the repo root in Terminal:
 
@@ -88,7 +86,7 @@ A table can only be created after every table it references exists, and it can o
 
 ### ⚠️ Don't run files in folder (alphabetical) order
 
-Alphabetical order is wrong even inside a single folder. `dbo.CancellationPolicy.sql` sorts before `dbo.Location.sql`, but CancellationPolicy references Location. `dbo.Service.sql` sorts before `dbo.ServiceCategory.sql`, but Service references ServiceCategory. **Always use the lists below.**
+Alphabetical order is wrong even inside a single folder. `dbo.CancellationPolicy.sql` sorts before `dbo.Location.sql`, but CancellationPolicy references Location. `dbo.Service.sql` sorts before `dbo.ServiceCategory.sql`, but Service references ServiceCategory. The build script uses the explicit order below, so running the `dist/` files avoids this entirely.
 
 ### Table create order (parents first)
 
@@ -101,19 +99,20 @@ Alphabetical order is wrong even inside a single folder. `dbo.CancellationPolicy
 | 05 | Appointment service | AppointmentService |
 | 06 | Audit | AppointmentServiceAudit |
 
-Seed data runs in the same order: `01_foundation_data.sql`, then `02_...`, `03_...`, `04_...`, `05_...`.
+Seed data runs in the same order: `01_foundation_data.sql` through `05_appointment_service_data.sql`. The audit table has no seed data. It fills up as statuses change.
 
 ### Drop order (children first)
 
-Dropping is the exact reverse. `scripts/pre-deployment/drop_all_tables.sql` already handles it, using `DROP TABLE IF EXISTS` so it runs cleanly even when some tables haven't been created yet.
+Dropping is the exact reverse. `scripts/pre-deployment/drop_all_tables.sql` handles it, using `DROP TABLE IF EXISTS` so it runs cleanly even when some tables haven't been created yet.
 
-### Submission script run order (P5)
+### Submission script run order
 
 ```
 create_tables.sql → insert_script.sql → encryption_script.sql → indexes_script.sql → psm_script.sql
 ```
 
-Encryption runs after the inserts because it encrypts rows that already exist. PSM runs last because its objects reference the final table shapes.
+- **Encryption runs after the inserts** because it encrypts rows that already exist.
+- **PSM runs last** because its objects reference the final table shapes. Inside it, functions come first, since views and procedures call them.
 
 ---
 
@@ -121,31 +120,36 @@ Encryption runs after the inserts because it encrypts rows that already exist. P
 
 We're all on Macs, so SQL Server runs in Docker, and we connect with the VS Code MSSQL extension (or `sqlcmd`, installed with `brew install sqlcmd`).
 
-### One-time setup
+### A full clean run
 
-Create the local database:
+1. **Pull the latest `main`** (see the git workflow below).
+2. **Rebuild** (optional, since `dist/` is committed): `bash scripts/build_dist.sh`. It should report 18 tables, 20 INSERT statements, 4 indexes, and 3 functions / 4 views / 3 procedures / 1 trigger.
+3. **Run the five scripts in order**: `dist/create_tables.sql` → `insert_script.sql` → `encryption_script.sql` → `indexes_script.sql` → `psm_script.sql`. `create_tables.sql` creates the database if needed and resets every table, so you can start from any state.
+4. **Run the tests in the order below.** Every row should show `OK`.
 
-```sql
-CREATE DATABASE AppointmentBookingDB;
-```
+### The tests
 
-Make sure `AppointmentBookingDB` is the selected database before running anything else. Our source files use `dbo.` but don't contain a `USE` statement, so they run against whichever database is selected.
+| Order | Test | Checks | Run |
+|---|---|---|---|
+| 1 | `check_tables.sql` | lists the 18 tables | any time |
+| 1 | `01`–`05_*_data_rows.sql` | row counts, schema objects, cross-table rules for each cluster | any time on fresh data |
+| 1 | `07_reporting_views.sql` | views vs. base tables (section 1), exact seed values (section 2) | before 06, 08, 09 |
+| 1 | `10_audit_trigger.sql` | trigger logs single, multi-row, and mixed updates | any time (rolled back) |
+| 1 | `11_psm_objects.sql` | every P5 requirement: procedures, functions, views, trigger, indexes, encryption | any time |
+| 2 | `06_usp_BookAppointment.sql` | booking rules, rollback, one valid booking (slots 27–28) | **once per clean run** |
+| 2 | `08_usp_CancelAppointment.sql` | fee rule, cancellation rules, refunds (slots 33, 35) | **once per clean run** |
+| 2 | `09_usp_CompleteAppointment.sql` | completion rules, remaining-balance charge (slots 30–31, 36–40) | **once per clean run** |
 
-### Every time you test (a clean rebuild)
+Group 2 tests make real bookings, so they change the row counts that group 1 checks, and a second run fails because their slots are already taken. If a group 2 test shows "Time slot is already booked," it isn't a bug: rerun the five scripts and run it again.
 
-1. **Pull the latest `main`** (see the git workflow below) so you have everyone's merged work.
-2. **Drop:** run `scripts/pre-deployment/drop_all_tables.sql`.
-3. **Confirm it's empty:** run `tests/check_tables.sql`. It should return no rows.
-4. **Create:** run each `src/Tables/` file in the create order above.
-5. **Seed:** run each `scripts/post-deployment/` file in the same order.
-6. **P5 objects:** run the encryption script, then the index files, then functions → views → procedures → triggers.
-7. **Verify:** run `tests/check_tables.sql` and every `tests/0X_*_data_rows.sql`. Every check should show `OK`.
+### Common editor messages that aren't errors
 
-Or rebuild `dist/` with `bash scripts/build_dist.sh` and run its files in the submission order above.
+- **"Invalid object name" in the Problems tab:** the VS Code extension's IntelliSense cache is out of date. Run **MS SQL: Refresh IntelliSense Cache** from the command palette (Cmd+Shift+P). The **Messages** tab of the query results is what shows real errors.
+- **"There is already an object named..." on a file in `/var/folders/...`:** that's a temporary file the extension creates when you open an object's definition. Close it without saving or running it.
 
 ### Why you should always rebuild from scratch
 
-The seed files use hardcoded FK values (for example `LocationID = 3`). This assumes every table was just created, so its identity column starts at 1. If you run a seed file twice, or run it after deleting rows, the IDs shift and the FK values point at the wrong rows. If anything looks off, go back to step 2.
+The seed files use hardcoded FK values (for example `LocationID = 3`). This assumes every table was just created, so its identity column starts at 1. If you run a seed file twice, or run it after deleting rows, the IDs shift and the FK values point at the wrong rows. `insert_script.sql` refuses to run against tables that already hold data for this reason.
 
 ---
 
@@ -182,11 +186,28 @@ The seed files use hardcoded FK values (for example `LocationID = 3`). This assu
 
 ### Visualization
 
-We're using **Tableau Desktop** (Power BI Desktop is Windows-only, and we're all on Macs). Tableau is free with a student license, which can take a day to approve, so request it early. The dashboard is built from the reporting views. If connecting Tableau to SQL Server is a hassle, export each view to CSV and build from those. Everything goes in `docs/visualization/`.
+We're using **Tableau Desktop** (Power BI Desktop is Windows-only, and we're all on Macs). The dashboard is built from the reporting views, exported to CSV, and saved as a packaged workbook (`.twbx`) that bundles the data. Everything is in `docs/visualization/`.
 
 ---
 
-## 5. Team git workflow: how to work safely on our project
+## 5. What P5 delivers
+
+| Requirement | Objects |
+|---|---|
+| 3+ stored procedures (input/output parameters, transactions, TRY...CATCH) | `usp_BookAppointment`, `usp_CancelAppointment`, `usp_CompleteAppointment` |
+| 3+ views | `vw_AppointmentDetails`, `vw_RevenueByLocation`, `vw_CancellationSummary`, `vw_StaffUtilization` |
+| 3+ user-defined functions | `fn_AppointmentTotal`, `fn_CustomerFullName`, `fn_CalculateCancellationFee` |
+| 1+ DML trigger | `trg_AppointmentService_StatusAudit` (logs status changes to `AppointmentServiceAudit`) |
+| Column encryption | `PaymentMethod.LastFourDigits`, AES-256 symmetric key protected by a certificate |
+| 3+ non-clustered indexes | `IX_AppointmentService_AppointmentID`, `IX_Appointment_CustomerID`, `IX_Payment_AppointmentID`, `IX_Staff_LocationID` |
+| Data visualization | Tableau dashboard and `visualization_report.pdf` in `docs/visualization/` |
+| GUI for CRUD (bonus) | `gui/` |
+
+`tests/11_psm_objects.sql` confirms every row of this table in one run.
+
+---
+
+## 6. Team git workflow: how to work safely on our project
 
 To keep our main code safe, you cannot push changes directly to the `main` branch. Instead, follow these 4 steps to do your work.
 
@@ -223,18 +244,4 @@ Before you commit, run `git status` to check that you're only adding files for y
 3. Describe what you did, and paste the results of the task's "Done when" checks.
 4. Submit it.
 
-Before opening the PR, do a full clean rebuild on your local database (section 3) and confirm everything runs with no errors. Once it's approved, it will be merged into `main`.
-
----
-
-## 6. P5 schedule
-
-| Date | Tasks due |
-|---|---|
-| Thu Nov 26 | P5-00 Conventions & repo setup |
-| Fri Nov 27 | P5-01 Column encryption |
-| Sat Nov 28 | P5-02 Indexes · P5-03 UDFs · P5-04 Audit trigger · P5-06 `usp_BookAppointment` + future slots |
-| Sun Nov 29 | P5-05 Reporting views · P5-07 Fee UDF + `usp_CancelAppointment` |
-| Mon Nov 30 | P5-08 `usp_CompleteAppointment` (noon) · P5-09 Tableau dashboard + PDF · P5-10 GUI (bonus) |
-| Tue Dec 1 | P5-11 Final assembly, clean run, **submit** |
-| Wed Dec 2 | Official deadline (buffer) |
+Before opening the PR, do a full clean run (section 3) and confirm everything runs with no errors. Once it's approved, it will be merged into `main`.

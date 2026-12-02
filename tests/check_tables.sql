@@ -1,5 +1,5 @@
 -- Verify that all expected tables exist in your db.
--- Once every cluster is merged, this should list 17 tables.
+-- Once every cluster is merged, this should list 18 tables.
 -- Right after running drop_all_tables.sql, it should list none.
 SELECT TABLE_NAME
 FROM INFORMATION_SCHEMA.TABLES

@@ -1,6 +1,6 @@
 -- AppointmentService status audit trigger.
 -- Records actual status changes in AppointmentServiceAudit.
--- Used by appointment cancellation and completion procedures.
+-- Fires automatically on status changes, including those made by usp_CancelAppointment and usp_CompleteAppointment.
 -- Supports both single-row and multi-row updates.
 
 CREATE OR ALTER TRIGGER dbo.trg_AppointmentService_StatusAudit
