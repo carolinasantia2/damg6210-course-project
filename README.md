@@ -136,7 +136,7 @@ We're all on Macs, so SQL Server runs in Docker, and we connect with the VS Code
 | 1 | `07_reporting_views.sql` | views vs. base tables (section 1), exact seed values (section 2) | before 06, 08, 09 |
 | 1 | `10_audit_trigger.sql` | trigger logs single, multi-row, and mixed updates | any time (rolled back) |
 | 1 | `11_psm_objects.sql` | every P5 requirement: procedures, functions, views, trigger, indexes, encryption | any time |
-| 2 | `06_usp_BookAppointment.sql` | booking rules, rollback, one valid booking (slots 27–28) | **once per clean run** |
+| 2 | `06_book_appointment_data_rows.sql` | booking rules, rollback, one valid booking (slots 27–28) | **once per clean run** |
 | 2 | `08_usp_CancelAppointment.sql` | fee rule, cancellation rules, refunds (slots 33, 35) | **once per clean run** |
 | 2 | `09_usp_CompleteAppointment.sql` | completion rules, remaining-balance charge (slots 30–31, 36–40) | **once per clean run** |
 

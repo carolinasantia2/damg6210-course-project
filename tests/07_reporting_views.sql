@@ -3,7 +3,7 @@
 --
 -- Section 1 reconciles each view against the base tables, so it passes
 -- no matter how many bookings have been added (e.g., by
--- tests/06_usp_BookAppointment.sql). Section 2 checks exact values from
+-- tests/06_book_appointment_data_rows.sql). Section 2 checks exact values from
 -- the seed data, so run it on a fresh rebuild, before test 06.
 
 -- 1. Views agree with the base tables
